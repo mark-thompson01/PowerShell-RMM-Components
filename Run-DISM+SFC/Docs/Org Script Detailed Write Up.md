@@ -54,7 +54,7 @@ After the log folder is confirmed to exist, before the new log file is created.
 
 > <strong>$KeepCount</strong>: A variable at the top of the block, so retention can be changed without editing the logic.
 
-<br>
+<br><br>
 
 ## 2. Review Item: DISM Progress Bar Clutter
 
@@ -96,5 +96,10 @@ Valid. The log clutter makes the log harder to review when you're troubleshootin
 * The filter only removes lines made up entirely of progress-bar segments. Any line with real text is kept.
 * DISM keeps its own full log at <strong>C:\Windows\Logs\DISM\dism.log, so nothing diagnostic is lost by filtering the console output.
 
+<br><br>
+
+## Review Item: DISM Repair Source /WSUS Dependency
+
+## Finding: <strong>DISM /RestoreHealth</strong> downloads repair files from Windows Update by default. On endpoints without internet access, or one points at WSUS
 
 
