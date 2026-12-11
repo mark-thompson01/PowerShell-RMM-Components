@@ -33,7 +33,7 @@ Which is custom. If nothing sets beforehand, the script will likely fail to find
 <br>
 <br>
 
-# 2. Locate the profile
+## 2. Locate the profile
 
 
 
