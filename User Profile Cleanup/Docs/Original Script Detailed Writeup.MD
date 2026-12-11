@@ -1,4 +1,4 @@
-# User Profile Cleanup - Detailed Review of Original Generated Script
+# Detailed Checks, Research, and Script Modifications
 
 #### Original Script generated with the use of Microsoft Copilot.
 #### Reviewing it in detail here
@@ -88,6 +88,52 @@ A WMI failure now gives a clear message and exit 1, so Datto shows the real caus
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
 <code>}</code>
+
+The special profile check doesn't protect important profiles in C:\Users
+#### Source
+Microsoft Copilot review, followed up with Claude
+
+#### Finding: 
+The script refuses to remove a profile marked <code>Special</code>. Windows only sets that flag for the built-in service accounts (SYSTEM, LocalService, NetworkService), whose profiles aren't in <code>C:\Users</code>. Every profile in <code>C:\Users</code> reports <code>Special = $false</code>, including the built-in Administrator, a local admin account, and leftovers like <code>defaultuser0</code>. If one of those names was entered in the the RMM variable and profile wasn't loaded, the script would remove it. 
+
+#### Verification:
+- <code>Special</code> only covers the system service profiles, which are stored under <code>C:\Windows</code>. The script's <code>C:\Users\$user</code> match would never find them, so the existing check almost never fires.
+
+- Removing a profile doesn't delete the account. It deletes the profile folder and its registry entry, and Windows creates a fresh profile at next sign-in. The impact is lost files and settings for that account, not a broken machine. 
+
+- The <code>Loaded</code> check protects a profile while a service is running under that account, but not while the service is stopped. 
+
+#### Before:
+<code>if ($p.Special) {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>Write-Output "Refusing to remove a special profile"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>exit 1</code><br>
+<code>}</code>
+
+#### After: 
+<code>if ($p.Special) {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>Write-Output "Refusing to remove a special profile"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>exit 1</code><br>
+<code>}</code>
+
+<code>$protected = @('Administrator', 'defaultuser0')</code><br>
+<code>if ($protected -contains $user -or $p.SID -like '*-500') {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>Write-Output "Refusing to remove protected profile: $user"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>exit 1</code>
+<code>}</code>
+
+#### Resolution: 
+Kept the <code>Special</code> check as a backup and added a protected-accounts check right after it:
+-<code>$protected</code> lists account names the script should never remove. <code>-contains</code> ignores case, so <code>administrator</code> matches too. Add the local admin account name if the environment uses one. 
+
+- <code>$p.SID -like '*-500'</code> catches the built-in Administrator even if it's been renamed, because that accounts SID always ends in <code>-500</code>.
+
+#### Outcome:
+The script now refuses to remove the built-in Administrator (renamed or not) and any account on the protected list, exiting 1 with a clear message. Profiles of regular users behave as before.
+
+<br>
+<br>
+
+# 4. 
 
 
 
