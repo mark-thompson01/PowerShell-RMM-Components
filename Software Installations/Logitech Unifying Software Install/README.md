@@ -1,6 +1,6 @@
 # Logitech Unifying Software - Silent Install
 
-Datto RMM component that silently installs Logitech Unifying Software on Windows endpoints.
+RMM component that silently installs Logitech Unifying Software on Windows endpoints. 
 
 ## What it does
 
