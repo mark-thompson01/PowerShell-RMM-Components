@@ -154,7 +154,6 @@ The script correctly refuses to remove a loaded profile, but it only says "log t
 - Scheduled tasks and other processes holding the hive aren't easy to detect from the script. A reboot clears them. 
 
 #### Before: 
-#### Before:
 
 ````powershell
 if ($p.Loaded) {
