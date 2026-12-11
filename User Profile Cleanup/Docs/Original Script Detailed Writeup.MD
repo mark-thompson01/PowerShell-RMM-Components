@@ -71,6 +71,27 @@ The script finds the profile with <code>Get-CimInstance Win32_UserProfile</code>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
 <code>}</code>
 
+#### Resolution:
+Wrapped the query in <code>try/catch</code> and added <code>-ErrorAction Stop</code>, which turns a WMI failure into a terminating error that <code>catch</code> can handle. The script now stops before any other check or deletion and reports Windows' own error message. It deliberately doesn't try to repair or enable WMI: a disabled or broken WMI service needs a person to look at it, and fixing it is outside this scripts purpose.
+
+#### Outcome:
+A WMI failure now gives a clear message and exit 1, so Datto shows the real cause. When WMI works, nothing changes, and "No profile found" only appears when the profile really doesn't exist. 
+
+
+<br>
+<br>
+
+## 3. Check if profile is special
+
+<code>if ($p.Special) {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code?<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
+<code>}</code}
+
+
+
+
+
 
 
 
