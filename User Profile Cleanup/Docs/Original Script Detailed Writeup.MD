@@ -104,22 +104,28 @@ The script refuses to remove a profile marked <code>Special</code>. Windows only
 - The <code>Loaded</code> check protects a profile while a service is running under that account, but not while the service is stopped. 
 
 #### Before:
-<code>if ($p.Special) {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
-<code>}</code>
 
-#### After: 
-<code>if ($p.Special) {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
-<code>}</code>
+```powershell
+if ($p.Special) {
+    Write-Output "Refusing to remove a special profile"
+    exit 1
+}
+```
 
-<code>$protected = @('Administrator', 'defaultuser0')</code><br>
-<code>if ($protected -contains $user -or $p.SID -like '*-500') {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove protected profile: $user"</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code>
-<code>}</code>
+#### After:
+
+```powershell
+if ($p.Special) {
+    Write-Output "Refusing to remove a special profile"
+    exit 1
+}
+
+$protected = @('Administrator', 'defaultuser0')
+if ($protected -contains $user -or $p.SID -like '*-500') {
+    Write-Output "Refusing to remove protected profile: $user"
+    exit 1
+}
+```
 
 #### Resolution: 
 Kept the <code>Special</code> check as a backup and added a protected-accounts check right after it:
