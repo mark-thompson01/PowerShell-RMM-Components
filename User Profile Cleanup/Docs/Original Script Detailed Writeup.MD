@@ -105,8 +105,8 @@ The script refuses to remove a profile marked <code>Special</code>. Windows only
 
 #### Before:
 <code>if ($p.Special) {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>Write-Output "Refusing to remove a special profile"</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>exit 1</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
 <code>}</code>
 
 #### After: 
