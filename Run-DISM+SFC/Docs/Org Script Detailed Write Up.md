@@ -11,10 +11,12 @@ if (-not (Test-Path $LogFolder)) {<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;New-Item -Path $LogFolder -ItemType Directory -Force | Out-Null<br>
 }
 
+```powershell
 $TimeStamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss"<br>
 $LogFile   = Join-Path $LogFolder "Health_$TimeStamp.log"
 
 New-Item -Path $LogFile -ItemType File -Force | Out-Null
+```
 
 #### Finding:
 Every run creates a new timestamped log file (Health_yyyy-MM-dd-mm-ss.log), and nothing ever removes old logs from previous runs. Over months or years across many endpoints, logs would keep piling up in C:\ProgramData\CompanyName\Logs unless something outside the script cleaned them up.
