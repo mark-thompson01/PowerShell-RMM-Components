@@ -133,7 +133,33 @@ The script now refuses to remove the built-in Administrator (renamed or not) and
 <br>
 <br>
 
-# 4. 
+# 4. Check whether the profile is loaded
+
+#### Finding: 
+A loaded profile is blocked without saying why. 
+
+#### Source: 
+Microsoft Copilot review, followed up with Claude. 
+
+#### Finding: 
+The script correctly refuses to remove a loaded profile, but it only says "log them off first." A profile can stay loaded when nobody appears to be signed in: a disconnected RDP session, a service running as that account, or another process holding the profile's registry hive open. The output doesn't show which of these it is, so whoever runs the script has to go find out.
+
+#### Verification:
+- These aren't false positives. In each case the profile is really is in use, and removing it would fail or leave it half-deleted. The <code>Loaded</code> check is the right stop. 
+
+- <code>quser</code> lists every session on the machine, including disconnected ones (<code>Disc</code>), and works when the script runs as SYSTEM. 
+
+- <code>Win32_Service</code> shows the account each services runs as (<code>StartName</code>), in the formats <code>DOMAIN\user</code>, <code>.\user</code>, or <code>user@domain</code>.
+
+- Scheduled tasks and other processes holding the hive aren't easy to detect from the script. A reboot clears them. 
+
+#### Before: 
+<code>if ($p.Loaded) {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "$user profile is loaded - log them off first"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
+<code>}</code>
+
+#### After: 
 
 
 
