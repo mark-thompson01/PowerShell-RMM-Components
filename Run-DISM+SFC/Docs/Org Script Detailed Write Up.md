@@ -76,7 +76,7 @@ Write-Log "--- DISM Output Start ---"
 $dismOutput = DISM.exe /Online /Cleanup-Image /RestoreHealth 2>&1
 
 $dismOutput | ForEach-Object {
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Add-Conent -Path $LogFile -Value $_
+Add-Conent -Path $LogFile -Value $_
 }
 
 Write-Log "--- DISM Output End ---"
@@ -84,7 +84,7 @@ Write-Log "--- DISM Output End ---"
 $DismExitCode = $LASTEXITCODE
 
 if ($DismExitCode -ne 0) {
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Write-Log "[WARNING] DISM returned exit $DismExitCode"
+Write-Log "[WARNING] DISM returned exit $DismExitCode"
 }
 
 Write-Log "DISM completed with exit code $DismExitCode"
