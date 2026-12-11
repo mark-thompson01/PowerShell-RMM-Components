@@ -160,6 +160,33 @@ The script correctly refuses to remove a loaded profile, but it only says "log t
 <code>}</code>
 
 #### After: 
+<code>if ($p.Loaded) {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "$user profile is loaded - log them off first"</code><br>
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Sessions for this user, including disconnected RDP sessions
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>$sessions = quser 2>$null |</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Select-String -Pattern "\b$([regex]::Escape($user))\b"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>if ($sessions) {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Sessions for ${user}:"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>$sessions | ForEach-Object { Write-Output " $($_.Line.Trim())" }</code><br>
+<code>}</code>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Services configured to run as this account
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>$services = Get-CimInstance Win32_Service -ErrorAction SilentlyContinue |</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.StartName -lie "*\$user" -or $_.StartName -like "$user@*" }</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>if ($services) { {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Services running as ${user}:"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>$services | ForEach-Object { Write-Output " $($_.Name) ($($_.State))" }</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>}</code><br>
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>if (-not $sessions -and -not $services) {</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "No session or service found - another process may be holding the profile. A reboot usually clears it."</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>}</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
+<code>}</code><br>
+
+
+
 
 
 
