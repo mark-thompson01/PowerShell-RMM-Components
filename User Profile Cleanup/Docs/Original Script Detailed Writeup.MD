@@ -154,12 +154,16 @@ The script correctly refuses to remove a loaded profile, but it only says "log t
 - Scheduled tasks and other processes holding the hive aren't easy to detect from the script. A reboot clears them. 
 
 #### Before: 
-<code>if ($p.Loaded) {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "$user profile is loaded - log them off first"</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
-<code>}</code>
+#### Before:
 
-#### After: 
+````powershell
+if ($p.Loaded) {
+    Write-Output "$user profile is loaded - log them off first"
+    exit 1
+}
+````
+
+
 #### After:
 
 ```powershell
