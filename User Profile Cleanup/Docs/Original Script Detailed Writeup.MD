@@ -5,9 +5,11 @@
 
 ## 1. Get the username
 
-#### Finding: The script reads the target username from <code>$env:usrUsername</code>. That isn't a built-in Windows environment variable; it only exists when the RMM passes it in as a component variable. If it isn't set, or holds only spaces, the script has no username to work with. 
+#### Finding:
+The script reads the target username from <code>$env:usrUsername</code>. That isn't a built-in Windows environment variable; it only exists when the RMM passes it in as a component variable. If it isn't set, or holds only spaces, the script has no username to work with. 
 
-#### Verification: PowerShell returns $null for an environment variable that isn't set, without raising an error. The script then builds the path [C:\Users], which matches no profile. It exist 1 with "No profile found for" and a blank name. It fails safely and deletes nothing, but the message points to a missing profile when the real cause is a missing username.
+#### Verification: 
+PowerShell returns $null for an environment variable that isn't set, without raising an error. The script then builds the path [C:\Users], which matches no profile. It exist 1 with "No profile found for" and a blank name. It fails safely and deletes nothing, but the message points to a missing profile when the real cause is a missing username.
 
 #### Before:
 <code>$user = $env:usrUsername</code><br>
@@ -25,9 +27,11 @@
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code>
 
 
-#### Resolution: Added a check right after the variable is read, before the profile lookup. <code>[string]::IsNullOrWhiteSpace()</code> catches a null, empty, or spaces-only value, which covers a variable typed as a single space by accident. A plain <code>if (-not $user)</code> would miss that case. 
+#### Resolution: 
+Added a check right after the variable is read, before the profile lookup. <code>[string]::IsNullOrWhiteSpace()</code> catches a null, empty, or spaces-only value, which covers a variable typed as a single space by accident. A plain <code>if (-not $user)</code> would miss that case. 
 
-#### Outcome: A missing username now produces a clear "No username provided" messages and exits 1, so the RMM reports the job as failed with no real cause. The behavior with a valid username is changed. 
+#### Outcome: 
+A missing username now produces a clear "No username provided" messages and exits 1, so the RMM reports the job as failed with no real cause. The behavior with a valid username is changed. 
 <br>
 <br>
 
@@ -36,8 +40,31 @@
 <code>$p = Get-CimInstance Win32_UserProfile |</code><br>
 <code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code><br>
 
-#### A WMI query failure is reported as a missing profile
-#### Source: Microsoft Copilot review (possible access-denied on the CIM/WMI query), followed up with Claude. 
+A WMI query failure is reported as a missing profile
+#### Source: 
+
+Microsoft Copilot review (possible access-denied on the CIM/WMI query), followed up with Claude. 
+
+#### Finding:
+The script finds the profile with <code>Get-CimInstance Win32_UserProfile</code>. If that query fails 
+(WMI is stopped, disabled, or broken), the error is non-terminating: PowerShell prints it and keeps going.
+<code>$p</code> ends up empty, and the script reports "No profile found for <user>", which points at the profile when the real cause is WMI.
+
+#### Verification:
+- Copilots access-denied concern doesn't apply when the script runs as SYSTEM through an RMM, and reading profile information doesn't usually need elevation anyway. 
+
+- WMI (the <code>Winmgmt</code> service) is a core Windows services that starts automatically on Windows 10 and 11. It doesn't need to be enabled, and a local query doesn't need WinRM.
+
+- The script doesn't start or repair WMI. A failed query is a real possibility on a broken machine, even if it's rare. 
+
+#### Before
+<code>$p = Get-CimInstance Win32_UserProfile |</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code>
+
+#### After
+<code>try {
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;$p
+
 
 
 
