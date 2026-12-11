@@ -203,6 +203,26 @@ if ($p.Loaded) {
     exit 1
 }
 ```
+#### Resolution: 
+Kept the block-and-exit behavior and added reporting before the exit:
+
+- <code>quser</code>, filtered to whole-word matches on the username, lists the user's sessions, including disconnected ones. <code>[regex]::Escape</code> handles usernames and characters like <code>.</code>, and <code>2>$null</code> hides the error <code>quser</code> prints when nobody is signed in.
+
+- <code>Win32_Service</code> lists any service configured to run as the account, with their state. 
+
+- If neither turns anything up, the script says another process may be holding the profile and suggests a reboot.
+
+- <code>${user}:</code> uses braces because PowerShell would read <code>$user:</code> as a scope name and print blank. 
+
+Signing off disconnected sessions automatically (<code>logoff <ID></code> was deliberately left out: it would close the user's open work and lose anything unsaved. The script reports the session, and a person decides.
+
+#### Outcome: 
+A loaded profile is still never removed, and the script still exits 1. The RMM output now shows what's holding the profile (a session, a service, or neither), so the next step is clear without investigating the machine.
+
+<br>
+<br>
+
+# 5. Calculate profile size
 
 
 
