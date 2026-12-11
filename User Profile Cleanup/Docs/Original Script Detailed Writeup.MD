@@ -3,9 +3,7 @@
 #### Original Script generated with the use of Microsoft Copilot.
 #### Reviewing it in detail here
 
-## Get the username
-The script uses <code>$env:usrUsername</code>
-Which is custom. If nothing sets beforehand, the script will likely fail to find the profile.
+## 1. Get the username
 
 #### Finding: The script reads the target username from <code>$env:usrUsername</code>. That isn't a built-in Windows environment variable; it only exists when the RMM passes it in as a component variable. If it isn't set, or holds only spaces, the script has no username to work with. 
 
@@ -34,6 +32,16 @@ Which is custom. If nothing sets beforehand, the script will likely fail to find
 <br>
 
 ## 2. Locate the profile
+
+<code>$p = Get-CimInstance Win32_UserProfile |</code><br>
+<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code><br>
+
+#### A WMI query failure is reported as a missing profile
+#### Source: Microsoft Copilot review (possible access-denied on the CIM/WMI query), followed up with Claude. 
+
+
+
+
 
 
 
