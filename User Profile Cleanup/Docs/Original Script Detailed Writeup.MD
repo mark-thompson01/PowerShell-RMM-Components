@@ -27,4 +27,13 @@ Which is custom. If nothing sets beforehand, the script will likely fail to find
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code>
 
 
+#### Resolution: Added a check right after the variable is read, before the profile lookup. <code>[string]::IsNullOrWhiteSpace()</code> catches a null, empty, or spaces-only value, which covers a variable typed as a single space by accident. A plain <code>if (-not $user)</code> would miss that case. 
+
+#### Outcome: A missing username now produces a clear "No username provided" messages and exits 1, so the RMM reports the job as failed with no real cause. The behavior with a valid username is changed. 
+<br>
+<br>
+
+# 2. Locate the profile
+
+
 
