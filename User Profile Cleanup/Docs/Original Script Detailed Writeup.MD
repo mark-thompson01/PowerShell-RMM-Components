@@ -12,8 +12,8 @@ Which is custom. If nothing sets beforehand, the script will likely fail to find
 #### Verification: PowerShell returns $null for an environment variable that isn't set, without raising an error. The script then builds the path [C:\Users], which matches no profile. It exist 1 with "No profile found for" and a blank name. It fails safely and deletes nothing, but the message points to a missing profile when the real cause is a missing username.
 
 #### Before:
-<code>$user = $env:usrUsername</code>
-<code>$p = Get-CimInstance Win32_UserProfile |</code>
+<code>$user = $env:usrUsername</code><br>
+<code>$p = Get-CimInstance Win32_UserProfile |</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code>
 
 #### After:
