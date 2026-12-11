@@ -45,6 +45,7 @@ A missing username now produces a clear "No username provided" messages and exit
 
 ## 2. Locate the profile
 
+Finding:
 A WMI query failure is reported as a missing profile
 
 #### Source: 
@@ -95,8 +96,11 @@ A WMI failure now gives a clear message and exit 1, so Datto shows the real caus
 
 ## 3. Check if profile is special
 
+
+### Finding:
 The special profile check doesn't protect important profiles in C:\Users
-#### Source
+
+#### Source:
 Microsoft Copilot review, followed up with Claude
 
 #### Finding: 
@@ -147,7 +151,7 @@ The script now refuses to remove the built-in Administrator (renamed or not) and
 
 # 4. Check whether the profile is loaded
 
-#### Finding: 
+### Finding: 
 A loaded profile is blocked without saying why. 
 
 #### Source: 
@@ -223,7 +227,8 @@ A loaded profile is still never removed, and the script still exits 1. The RMM o
 <br>
 
 # 5. Remove the profile
-### Finding: Profile removal isn't verified
+### 
+Finding: Profile removal isn't verified
 
 **Source:** Microsoft Copilot review, followed up with Claude.
 
