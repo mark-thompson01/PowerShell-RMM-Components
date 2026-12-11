@@ -227,8 +227,8 @@ A loaded profile is still never removed, and the script still exits 1. The RMM o
 <br>
 
 # 5. Remove the profile
-### 
-Finding: Profile removal isn't verified
+### Finding:
+Profile removal isn't verified
 
 **Source:** Microsoft Copilot review, followed up with Claude.
 
