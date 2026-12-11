@@ -32,6 +32,7 @@ Added a check right after the variable is read, before the profile lookup. <code
 
 #### Outcome: 
 A missing username now produces a clear "No username provided" messages and exits 1, so the RMM reports the job as failed with no real cause. The behavior with a valid username is changed. 
+
 <br>
 <br>
 
@@ -86,7 +87,7 @@ A WMI failure now gives a clear message and exit 1, so Datto shows the real caus
 <code>if ($p.Special) {</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code?<br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
-<code>}</code}
+<code>}</code>
 
 
 
