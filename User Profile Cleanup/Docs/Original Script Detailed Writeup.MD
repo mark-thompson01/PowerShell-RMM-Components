@@ -85,7 +85,7 @@ A WMI failure now gives a clear message and exit 1, so Datto shows the real caus
 ## 3. Check if profile is special
 
 <code>if ($p.Special) {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code?<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
 <code>}</code>
 
