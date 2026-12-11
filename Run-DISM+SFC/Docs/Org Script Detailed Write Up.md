@@ -30,22 +30,27 @@ Valid concern, but low severity. Each log is small, and a maintenance script lik
 Add a block that does count-based retention, keeping the 10 most recent logs. 
 
 #### Change Implemented: 
-$LogFolder = "C:\ProgramData\CompanyName\Logs"<br>
-if (-not (Test-Path $LogFolder)) {<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;New-Item -Path $LogFolder -ItemType Directory -Force | Out-Null<br>
-}<br>
+```powershell
+$LogFolder = "C:\ProgramData\CompanyName\Logs"
+if (-not (Test-Path $LogFolder)) {
+New-Item -Path $LogFolder -ItemType Directory -Force | Out-Null
+}
+```
+
 ############# Log retention - keep the most recent runs, remove older logs<br>
-$KeepCount = 10<br>
+```powershell
+$KeepCount = 10
 
-Get-ChildItem -Path $LogFolder -Filter "Health_*.log -File |<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sort-Object LastWriteTime -Descending |<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Select-Object -Skip $KeepCount |<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem -Path $LogFolder -Filter "Health_*.log -File |
+Sort-Object LastWriteTime -Descending |
+Select-Object -Skip $KeepCount |
+Remove-Item -Force -ErrorAction SilentlyContinue
 
-$TimeStamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss"<br>
+$TimeStamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss"
 $LogFile   = Join-Path $LogFolder "Health_$TimeStamp.log"
 
 New-Item -Path $LogFile -ItemType File -Force | Out-Null
+```
 
 #### Placement:
 After the log folder is confirmed to exist, before the new log file is created. 
@@ -63,7 +68,7 @@ After the log folder is confirmed to exist, before the new log file is created.
 ## 2. Review Item: DISM Progress Bar Clutter
 
 ### Original
-
+```powershell
 Write-Log ""
 Write-Log "Starting DISM RestoreHealth..."
 Write-Log "--- DISM Output Start ---"
@@ -83,7 +88,7 @@ if ($DismExitCode -ne 0) {
 }
 
 Write-Log "DISM completed with exit code $DismExitCode"
-
+```
 
 ### Finding:
 The DISM output was collected into a variable and written to the log after the command finished. Because DISM's progress bar <strong>( [=== 20.0% ===[ )</strong> is redrawn in place on a console, redirecting it turns every update in a separate line, which buried the useful output in noise. Output also didn't appear until DISM was done. 
