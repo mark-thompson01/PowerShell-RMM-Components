@@ -6,13 +6,15 @@ Previously I started using Microsoft Copilot to review Claude generated PowerShe
 ## 1. Review Item: No Log Rotation
 
 ### Original 
-$LogFolder = "C:\ProgramData\CompanyName\Logs"<br>
-if (-not (Test-Path $LogFolder)) {<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;New-Item -Path $LogFolder -ItemType Directory -Force | Out-Null<br>
+```powershell
+$LogFolder = "C:\ProgramData\CompanyName\Logs"
+if (-not (Test-Path $LogFolder)) {
+New-Item -Path $LogFolder -ItemType Directory -Force | Out-Null
 }
+```
 
 ```powershell
-$TimeStamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss"<br>
+$TimeStamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss"
 $LogFile   = Join-Path $LogFolder "Health_$TimeStamp.log"
 
 New-Item -Path $LogFile -ItemType File -Force | Out-Null
