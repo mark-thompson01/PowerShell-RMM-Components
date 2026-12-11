@@ -111,14 +111,14 @@ The script refuses to remove a profile marked <code>Special</code>. Windows only
 
 #### After: 
 <code>if ($p.Special) {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>Write-Output "Refusing to remove a special profile"</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>exit 1</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove a special profile"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
 <code>}</code>
 
 <code>$protected = @('Administrator', 'defaultuser0')</code><br>
 <code>if ($protected -contains $user -or $p.SID -like '*-500') {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>Write-Output "Refusing to remove protected profile: $user"</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp<code>exit 1</code>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Refusing to remove protected profile: $user"</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code>
 <code>}</code>
 
 #### Resolution: 
