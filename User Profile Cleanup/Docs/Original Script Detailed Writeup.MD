@@ -64,7 +64,7 @@ The script finds the profile with <code>Get-CimInstance Win32_UserProfile</code>
 #### After
 <code>try {</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>$p = Get-CimInstance Win32_UserProfile -ErrorAction Stop |</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code><br>
 <code>}</code><br>
 <code>catch {</code><br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Could not query user profiles (WMI): $($_.Exception.Message)"</code><br>
