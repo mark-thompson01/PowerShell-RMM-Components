@@ -38,12 +38,9 @@ A missing username now produces a clear "No username provided" messages and exit
 
 ## 2. Locate the profile
 
-<code>$p = Get-CimInstance Win32_UserProfile |</code><br>
-<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code><br>
-
 A WMI query failure is reported as a missing profile
-#### Source: 
 
+#### Source: 
 Microsoft Copilot review (possible access-denied on the CIM/WMI query), followed up with Claude. 
 
 #### Finding:
@@ -58,19 +55,26 @@ The script finds the profile with <code>Get-CimInstance Win32_UserProfile</code>
 
 - The script doesn't start or repair WMI. A failed query is a real possibility on a broken machine, even if it's rare. 
 
-#### Before
-<code>$p = Get-CimInstance Win32_UserProfile |</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code>
+#### Before:
 
-#### After
-<code>try {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>$p = Get-CimInstance Win32_UserProfile -ErrorAction Stop |</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code><br>
-<code>}</code><br>
-<code>catch {</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Write-Output "Could not query user profiles (WMI): $($_.Exception.Message)"</code><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>exit 1</code><br>
-<code>}</code>
+```powershell
+$p = Get-CimInstance Win32_UserProfile |
+     Where-Object { $_.LocalPath -eq "C:\Users\$user" }
+```
+
+#### After:
+
+```powershell
+try {
+    $p = Get-CimInstance Win32_UserProfile -ErrorAction Stop |
+         Where-Object { $_.LocalPath -eq "C:\Users\$user" }
+}
+catch {
+    Write-Output "Could not query user profiles (WMI): $($_.Exception.Message)"
+    exit 1
+}
+```
+
 
 #### Resolution:
 Wrapped the query in <code>try/catch</code> and added <code>-ErrorAction Stop</code>, which turns a WMI failure into a terminating error that <code>catch</code> can handle. The script now stops before any other check or deletion and reports Windows' own error message. It deliberately doesn't try to repair or enable WMI: a disabled or broken WMI service needs a person to look at it, and fixing it is outside this scripts purpose.
