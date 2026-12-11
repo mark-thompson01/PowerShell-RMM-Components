@@ -14,7 +14,7 @@ Which is custom. If nothing sets beforehand, the script will likely fail to find
 #### Before:
 <code>$user = $env:usrUsername
 <code>$p = Get-CimInstance Win32_UserProfile |
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>Where-Object { $_.LocalPath -eq "C:\Users\$user" }</code>
 
 
 
