@@ -222,7 +222,67 @@ A loaded profile is still never removed, and the script still exits 1. The RMM o
 <br>
 <br>
 
-# 5. Calculate profile size
+# 5. Remove the profile
+### Finding: Profile removal isn't verified
+
+**Source:** Microsoft Copilot review, followed up with Claude.
+
+**Finding**
+The script removes the profile with `$p | Remove-CimInstance` but never checks the result. There's no error handling, so a failed or partial removal still prints "Done" and exits 0, and Datto reports success. Profile removal isn't always clean: the registry entry can be removed while files remain, or files in use can block the folder from being fully deleted.
+
+**Verification**
+- `Remove-CimInstance` has no `-ErrorAction Stop` and no `try`/`catch`, so a removal error doesn't stop the script or change its exit code.
+- A profile has two parts: its registration (stored in the registry and exposed through `Win32_UserProfile`) and its folder under `C:\Users`. Either one can be left behind.
+- A separate check for locked files beforehand isn't practical: it's slow on large profiles, and a file can still get locked between the check and the removal. The existing `Loaded` check already blocks the most common cause, a signed-in user or a running service.
+
+**Before**
+
+```powershell
+$p | Remove-CimInstance
+```
+
+**After**
+
+```powershell
+$sid  = $p.SID
+$path = $p.LocalPath
+
+try {
+    $p | Remove-CimInstance -ErrorAction Stop
+}
+catch {
+    Write-Output "Removal failed: $($_.Exception.Message)"
+}
+
+# Confirm both halves are gone
+$regLeft  = Get-CimInstance Win32_UserProfile -Filter "SID='$sid'" -ErrorAction SilentlyContinue
+$fileLeft = Test-Path -LiteralPath $path
+
+if ($regLeft -or $fileLeft) {
+    if ($regLeft)  { Write-Output "Profile is still registered for $user" }
+    if ($fileLeft) { Write-Output "Profile folder still exists: $path - files may be in use. Reboot and check again." }
+    exit 1
+}
+```
+
+**Resolution**
+- Saved the profile's SID and folder path before removal so they can be checked afterward.
+- Wrapped the removal in `try`/`catch` with `-ErrorAction Stop` to record Windows' error message. The `catch` deliberately doesn't exit, so the script still checks and reports what was left behind.
+- After removal, checks that the profile is no longer registered (query by SID) and that the folder is gone (`Test-Path -LiteralPath`). If either remains, the script reports which one and exits 1.
+- Locked files are covered by the folder check, not a separate step: anything that was in use leaves the folder behind, and the message suggests a reboot.
+- The script deliberately doesn't delete leftover files itself. Profile folders contain junctions, and `Remove-Item -Recurse` in Windows PowerShell 5.1 can follow a junction and delete files outside the profile.
+
+**Outcome**
+The script only reports "Done" and exits 0 when the profile is fully removed. A failed or partial removal exits 1 and says exactly what remains. If only the folder is left, re-running the script will report "No profile found", because the registration is already gone; the leftover folder needs manual cleanup after a reboot.
+
+**Testing (VM)**
+1. **Clean removal:** run against a signed-out test user → expect no leftover messages, "Done. Free on C:", exit 0. Confirm the folder is gone from `C:\Users`.
+2. **Locked file:** create a new test user, sign in and out once, then from an admin PowerShell window hold a file open in their profile:
+   ```powershell
+   $fs = [System.IO.File]::Open("C:\Users\<testuser>\Documents\lock.txt", 'OpenOrCreate', 'ReadWrite', 'None')
+   ```
+   Run the script → expect "Profile folder still exists", exit 1. "Removal failed" and "Profile is still registered" may also appear, depending on how far Windows got.
+3. **Clean up after the locked test:** run `$fs.Close()`, then re-run the script → if the registration was already removed, expect "No profile found". Delete the leftover folder manually.
 
 
 
