@@ -280,14 +280,10 @@ if ($regLeft -or $fileLeft) {
 **Outcome**
 The script only reports "Done" and exits 0 when the profile is fully removed. A failed or partial removal exits 1 and says exactly what remains. If only the folder is left, re-running the script will report "No profile found", because the registration is already gone; the leftover folder needs manual cleanup after a reboot.
 
-**Testing (VM)**
-1. **Clean removal:** run against a signed-out test user → expect no leftover messages, "Done. Free on C:", exit 0. Confirm the folder is gone from `C:\Users`.
-2. **Locked file:** create a new test user, sign in and out once, then from an admin PowerShell window hold a file open in their profile:
-   ```powershell
-   $fs = [System.IO.File]::Open("C:\Users\<testuser>\Documents\lock.txt", 'OpenOrCreate', 'ReadWrite', 'None')
-   ```
-   Run the script → expect "Profile folder still exists", exit 1. "Removal failed" and "Profile is still registered" may also appear, depending on how far Windows got.
-3. **Clean up after the locked test:** run `$fs.Close()`, then re-run the script → if the registration was already removed, expect "No profile found". Delete the leftover folder manually.
+<br>
+<br>
+
+
 
 
 
