@@ -1,0 +1,56 @@
+# Logitech Unifying Software - Silent Install
+
+Datto RMM component that silently installs Logitech Unifying Software on Windows endpoints.
+
+## What it does
+
+1. **Pre-check:** exits cleanly if Unifying is already installed (safe to re-run or schedule).
+2. **Download:** pulls the official installer from Logitech over TLS 1.2.
+3. **Signature check:** verifies the installer has a valid Authenticode signature from Logitech before running it as SYSTEM. Anything else is deleted and the script stops.
+4. **Install:** runs the installer silently (`/S`) and checks its exit code.
+5. **Cleanup:** removes the installer from the temp folder whether the install succeeds or fails.
+6. **Verify:** confirms the install via the 64-bit and 32-bit registry uninstall keys.
+
+## Datto RMM setup
+
+| Setting   | Value                         |
+|-----------|-------------------------------|
+| Component | Applications                  |
+| Script    | PowerShell                    |
+| Runs as   | SYSTEM                        |
+| Variables | None                          |
+
+## Exit codes
+
+| Code | Meaning                                                      |
+|------|--------------------------------------------------------------|
+| 0    | Installed successfully, or already present                   |
+| 1    | Download, signature, install, or verification failure        |
+
+Output is written with `Write-Output` so each step shows in the Datto job's StdOut.
+
+## Notes
+
+- **Pinned version:** Unifying 2.52 is the final release. Logitech has moved on to Logi Options+ and Logi Bolt, so the download URL may eventually be retired. If the download starts failing, that's the first thing to check.
+- **Signer match:** the signature check matches `CN=Logitech` in the certificate subject, and the certificate chain must also be trusted. For stricter control, pin the signer certificate's thumbprint instead.
+
+## Review history
+
+This script was originally written before I adopted my multi-model review workflow and ran in production through Datto RMM without issues.
+
+**December 2026 - review with Claude** before publishing. Changes:
+
+| Change | Why |
+|--------|-----|
+| Closed the `finally` block right after cleanup | The block was missing its closing brace, which put the verification code inside `finally` |
+| Added an "already installed" pre-check | The script previously re-downloaded and reinstalled on every run; now it's idempotent |
+| Moved the registry lookup into `Get-UnifyingInstall` | Reused for both the pre-check and the final verification |
+| Set `$ProgressPreference = 'SilentlyContinue'` | The progress bar slows downloads significantly in Windows PowerShell 5.1 |
+| Tightened the signer match from `Logitech` to `CN=Logitech` | Previously matched "Logitech" anywhere in the certificate subject |
+| TLS 1.2 is now added with `-bor` instead of replacing the protocol list | Leaves the existing allowed protocols intact |
+| Signature failure output now includes the signer subject | Easier troubleshooting from the Datto job log |
+| Added a comment-based help header | Documents purpose, run context, and exit codes in the script itself |
+
+**Copilot review:** _pending_
+
+**VM test:** _pending_
