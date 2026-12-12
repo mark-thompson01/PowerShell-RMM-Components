@@ -1,6 +1,6 @@
 # PowerShell RMM Components
 
-A collection of PowerShell scripts built to run as RMM components (built and tested for Datto RMM) on Windows endpoints. Each component solves a specific support or maintenance task and includes its own README and review documentation.
+A collection of PowerShell scripts built to run as RMM components (built and tested for RMM tooling) on Windows endpoints. Each component solves a specific support or maintenance task and includes its own README and review documentation.
 
 ## Components
 
