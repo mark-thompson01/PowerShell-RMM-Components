@@ -1,56 +1,90 @@
-# Logitech Unifying Software - Silent Install
+<#
+.SYNOPSIS
+    Silent install of Logitech Unifying Software (Datto RMM component).
 
-RMM component that silently installs Logitech Unifying Software on Windows endpoints. 
+.DESCRIPTION
+    Checks whether Logitech Unifying Software is already installed and exits
+    cleanly if it is. Otherwise downloads the installer, verifies its
+    Authenticode signature, installs it silently, and confirms the install
+    through the registry uninstall keys. Safe to re-run.
 
-## What it does
+.NOTES
+    Runs as:    SYSTEM (Datto RMM component, PowerShell)
+    Exit codes: 0 = installed successfully, or already present
+                1 = download, signature, install, or verification failure
+    Version:    Unifying 2.52 - final release. Logitech has moved on to
+                Logi Options+ / Logi Bolt, so this URL is pinned and may
+                eventually be retired.
+#>
 
-1. **Pre-check:** exits cleanly if Unifying is already installed (safe to re-run or schedule).
-2. **Download:** pulls the official installer from Logitech over TLS 1.2.
-3. **Signature check:** verifies the installer has a valid Authenticode signature from Logitech before running it as SYSTEM. Anything else is deleted and the script stops.
-4. **Install:** runs the installer silently (`/S`) and checks its exit code.
-5. **Cleanup:** removes the installer from the temp folder whether the install succeeds or fails.
-6. **Verify:** confirms the install via the 64-bit and 32-bit registry uninstall keys.
+$DownloadUrl   = "https://download01.logi.com/web/ftp/pub/techsupport/unifying/unifying252.exe"
+$InstallerPath = Join-Path $env:TEMP "unifying252.exe"
+$SignerPattern = "CN=Logitech"   # Expected signer in the certificate subject
 
-## Datto RMM setup
+# Returns the Unifying uninstall entry if present (checks 64-bit and 32-bit hives)
+function Get-UnifyingInstall {
+    Get-ItemProperty -Path @(
+        "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
+        "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*"
+    ) -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -like "*Unifying*" } |
+        Select-Object -First 1
+}
 
-| Setting   | Value                         |
-|-----------|-------------------------------|
-| Component | Applications                  |
-| Script    | PowerShell                    |
-| Runs as   | SYSTEM                        |
-| Variables | None                          |
+# --- Pre-check: skip if already installed --------------------------------------
+$Existing = Get-UnifyingInstall
+if ($Existing) {
+    Write-Output "Already installed: $($Existing.DisplayName) $($Existing.DisplayVersion). Nothing to do."
+    exit 0
+}
 
-## Exit codes
+# --- Download --------------------------------------------------------------------
+# Add TLS 1.2 to the allowed protocols (older PowerShell defaults can fail on TLS 1.2-only hosts)
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-| Code | Meaning                                                      |
-|------|--------------------------------------------------------------|
-| 0    | Installed successfully, or already present                   |
-| 1    | Download, signature, install, or verification failure        |
+# The progress bar slows Invoke-WebRequest considerably in Windows PowerShell 5.1
+$ProgressPreference = "SilentlyContinue"
 
-Output is written with `Write-Output` so each step shows in the Datto job's StdOut.
+Write-Output "Downloading Logitech Unifying Software..."
+try {
+    Invoke-WebRequest -Uri $DownloadUrl -OutFile $InstallerPath -UseBasicParsing
+}
+catch {
+    Write-Output "Download failed: $_"
+    exit 1
+}
 
-## Notes
+# --- Signature check ---------------------------------------------------------------
+# Confirm the file is validly signed by Logitech before running it as SYSTEM
+$Sig = Get-AuthenticodeSignature $InstallerPath
+if ($Sig.Status -ne "Valid" -or $Sig.SignerCertificate.Subject -notmatch $SignerPattern) {
+    Write-Output "Signature check failed (status: $($Sig.Status), signer: $($Sig.SignerCertificate.Subject)). Not installing."
+    Remove-Item $InstallerPath -Force -ErrorAction SilentlyContinue
+    exit 1
+}
 
-- **Pinned version:** Unifying 2.52 is the final release. Logitech has moved on to Logi Options+ and Logi Bolt, so the download URL may eventually be retired. If the download starts failing, that's the first thing to check.
-- **Signer match:** the signature check matches `CN=Logitech` in the certificate subject, and the certificate chain must also be trusted. For stricter control, pin the signer certificate's thumbprint instead.
+# --- Install -------------------------------------------------------------------------
+Write-Output "Installing Logitech Unifying Software silently..."
+try {
+    $Proc = Start-Process -FilePath $InstallerPath -ArgumentList "/S" -Wait -PassThru -NoNewWindow
+    Write-Output "Installer exit code: $($Proc.ExitCode)"
+    if ($Proc.ExitCode -ne 0) { exit 1 }
+}
+catch {
+    Write-Output "Installation failed: $_"
+    exit 1
+}
+finally {
+    Remove-Item $InstallerPath -Force -ErrorAction SilentlyContinue
+}
 
-## Review history
-
-This script was originally written before I adopted my multi-model review workflow and ran in production through Datto RMM without issues.
-
-**December 2026 - review with Claude** before publishing. Changes:
-
-| Change | Why |
-|--------|-----|
-| Closed the `finally` block right after cleanup | The block was missing its closing brace, which put the verification code inside `finally` |
-| Added an "already installed" pre-check | The script previously re-downloaded and reinstalled on every run; now it's idempotent |
-| Moved the registry lookup into `Get-UnifyingInstall` | Reused for both the pre-check and the final verification |
-| Set `$ProgressPreference = 'SilentlyContinue'` | The progress bar slows downloads significantly in Windows PowerShell 5.1 |
-| Tightened the signer match from `Logitech` to `CN=Logitech` | Previously matched "Logitech" anywhere in the certificate subject |
-| TLS 1.2 is now added with `-bor` instead of replacing the protocol list | Leaves the existing allowed protocols intact |
-| Signature failure output now includes the signer subject | Easier troubleshooting from the Datto job log |
-| Added a comment-based help header | Documents purpose, run context, and exit codes in the script itself |
-
-**Copilot review:** _pending_
-
-**VM test:** _pending_
+# --- Verify --------------------------------------------------------------------------
+$Installed = Get-UnifyingInstall
+if ($Installed) {
+    Write-Output "Installed: $($Installed.DisplayName) $($Installed.DisplayVersion)"
+    exit 0
+}
+else {
+    Write-Output "Verification failed: Unifying not found in uninstall keys."
+    exit 1
+}
