@@ -1,7 +1,7 @@
 # Detailed Checks, Research, and Script Modifications
 
-#### Original Script generated with the use of Microsoft Copilot.
-#### Reviewing it in detail here
+#### Original Script generated with the use of Microsoft Copilot, review with Claude Opus 5.5
+
 
 ## 1. Get the username
 
