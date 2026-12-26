@@ -77,10 +77,13 @@ exit 0
 ## Scope
 
 - The script sets timeout values only. Actual sleep behavior depends on the hardware, which you can check with `powercfg /a`.
+- A successful run means `powercfg` accepted the values. Group Policy, Intune, or vendor power tools can still override them.
+- Sleeping endpoints may be offline in the RMM. Check the sleep timeouts against overnight patching and maintenance windows.
 - The changes apply to the active power plan. If the device switches plans, the timeouts don't carry over.
 
 ## Testing
 
+- [ ] **Baseline:** before the first run, record the active plan (`powercfg /getactivescheme`) and its current values (`powercfg /query SCHEME_CURRENT`) so they can be restored.
 - [ ] **Success:** run the script, then confirm the values with `powercfg /query SCHEME_CURRENT`. Values are shown in seconds, in hexadecimal (120 minutes is `0x00001c20`).
 - [ ] **Failure:** misspell one setting name, then confirm that the script prints `Failed to set` and returns exit code 1.
 
