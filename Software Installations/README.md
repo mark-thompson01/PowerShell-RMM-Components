@@ -6,7 +6,7 @@ Datto RMM components for silently installing (and removing) software on Windows 
 
 | Component | What it does | Install source | Review status |
 |-----------|--------------|----------------|---------------|
-| [Generic EXE Installer](Generic%20EXE%20Installer/) | Reusable template that silently installs any application from a local `.exe` attached to the Datto component | Local file (attached to component) | 🔄 In progress: 5 of 7 sections reviewed |
+| [Local EXE Installer](Generic%20EXE%20Installer/) | Reusable template that silently installs any application from a local `.exe` attached to the Datto component | Local file (attached to component) | 🔄 In progress: 5 of 7 sections reviewed |
 | [Logitech Unifying Software Install](Logitech%20Unifying%20Software%20Install/) | Downloads, signature-checks, and silently installs Logitech Unifying Software for pairing mice and keyboards; includes a companion uninstall script | Vendor download | 🔄 Claude review done; Copilot review and VM test pending |
 
 *More components will be added over time.*
