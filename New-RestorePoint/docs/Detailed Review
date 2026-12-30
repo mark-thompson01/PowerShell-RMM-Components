@@ -191,4 +191,3 @@ Findings: $Before = @(Get-ComputerRestorePoint) had no explicit error handling. 
  
 
  
-
