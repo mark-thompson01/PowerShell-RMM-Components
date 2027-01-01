@@ -1,6 +1,6 @@
 # Detailed Review: Invoke-EndpointMaintenance.ps1
 
-A finding-by-finding review of a Datto RMM component that checks a Windows endpoint's health, removes old temp files, and can repair Windows (DISM and SFC) and optimize drive C. It compares the original script (`Invoke-EndpointMaintenance_Original.ps1`) with the rewritten version (`Invoke-EndpointMaintenance.ps1`).
+A finding-by-finding review of a Datto RMM component that checks a Windows endpoint's health, removes old temp files, and can repair Windows (DISM and SFC) and optimize drive C. It compares the original script (`Invoke-EndpointMaintenance I.ps1`) with the rewritten version (`Invoke-EndpointMaintenance II.ps1`).
 
 ## Background
 
@@ -642,7 +642,7 @@ Run in PowerShell 7 on Linux with stand-ins for DISM, SFC, and the Windows comma
 
 Numbers are exit codes. To test the "file age" rule, the last-accessed date stood in for the created date, which can't be set on Linux.
 
-**PSScriptAnalyzer:** no findings in the original when I ran it ([screenshot](PSScriptAnalyzer%20Run.png)). A separate check with version 1.23.0 found one stray space at the end of a line in the original and nothing in the new version.
+**PSScriptAnalyzer:** no findings in either version when I ran it ([original](PSScriptAnalyzer%20Run.png), [new version](PSScriptAnalyzer%20Run%20II.png)). A separate check with version 1.23.0 found one stray space at the end of a line in the original and nothing in the new version.
 
 ### Windows VM tests
 
