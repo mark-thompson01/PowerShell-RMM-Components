@@ -42,7 +42,7 @@ The name of the profile to remove, matched against the folder path `C:\Users\<us
 
 - **Examples:** `jsmith`, `temp.user`
 - **Required.** If it's left blank, the script stops with `No username provided` and removes nothing.
-- **Must match the folder name exactly.** If Windows created the folder with a suffix (for example, `jsmith.NITEIZE` or `jsmith.000`), use the full folder name.
+- **Must match the folder name exactly.** If Windows created the folder with a suffix (for example, `jsmith.DOMAIN` or `jsmith.000`), use the full folder name.
 
 ## Check the Size First
 
