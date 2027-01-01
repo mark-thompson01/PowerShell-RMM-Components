@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Removes a Microsoft Entra device join during endpoint provisioning, then proves it worked.
 
@@ -34,7 +34,7 @@ if ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProces
 }
 $DsRegCmd = "$env:SystemRoot\$systemFolder\dsregcmd.exe"
 
-function Write-Log {
+function Write-Status {
     param([string]$Message, [string]$Level = 'INFO')
     Write-Output ('{0} [{1}] {2}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Level, $Message)
 }
@@ -82,7 +82,7 @@ function Get-MdmEnrollment {
 }
 
 try {
-    Write-Log '===== Entra device join removal starting ====='
+    Write-Status '===== Entra device join removal starting ====='
 
     # --- Step 1: Check before acting ---
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -90,7 +90,7 @@ try {
     if (-not ($identity.IsSystem -or $isAdmin)) { throw 'Must run as SYSTEM or an elevated administrator.' }
 
     $before = Get-JoinState
-    Write-Log ('Before: AzureAdJoined={0}, DomainJoined={1}' -f $before['AzureAdJoined'], $before['DomainJoined'])
+    Write-Status ('Before: AzureAdJoined={0}, DomainJoined={1}' -f $before['AzureAdJoined'], $before['DomainJoined'])
 
     if ($before['DomainJoined'] -eq 'YES') {
         throw 'Device is already domain joined. This component is for provisioning only. Nothing was changed.'
@@ -98,16 +98,16 @@ try {
 
     # --- Step 2: Leave, only if joined ---
     if ($before['AzureAdJoined'] -eq 'NO') {
-        Write-Log 'Device is not Entra joined. Skipping dsregcmd /leave.'
+        Write-Status 'Device is not Entra joined. Skipping dsregcmd /leave.'
     }
     elseif ($DryRun) {
-        Write-Log ('DRY RUN: would leave tenant {0}, DeviceId {1}.' -f $before['TenantName'], $before['DeviceId'])
+        Write-Status ('DRY RUN: would leave tenant {0}, DeviceId {1}.' -f $before['TenantName'], $before['DeviceId'])
     }
     else {
         # Keep the DeviceId in the log. It identifies the object to clean up in Entra ID.
-        Write-Log ('Leaving tenant {0} ({1}), DeviceId {2}' -f $before['TenantName'], $before['TenantId'], $before['DeviceId'])
+        Write-Status ('Leaving tenant {0} ({1}), DeviceId {2}' -f $before['TenantName'], $before['TenantId'], $before['DeviceId'])
         & $DsRegCmd /leave
-        Write-Log "dsregcmd /leave exit code: $LASTEXITCODE"
+        Write-Status "dsregcmd /leave exit code: $LASTEXITCODE"
 
         # --- Step 3: Wait for proof, not for a timer ---
         $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
@@ -119,27 +119,27 @@ try {
         if ($after['AzureAdJoined'] -eq 'YES') {
             throw "Device is still Entra joined after $TimeoutSeconds seconds."
         }
-        Write-Log 'Confirmed: AzureAdJoined=NO'
+        Write-Status 'Confirmed: AzureAdJoined=NO'
     }
 
     # --- Step 4: Report leftovers, delete nothing ---
     $leftovers = @(Get-WorkAccount | ForEach-Object { "Work account registration - $_" })
     $leftovers += @(Get-MdmEnrollment | ForEach-Object { "MDM enrollment - $_" })
-    foreach ($item in $leftovers) { Write-Log $item 'WARN' }
+    foreach ($item in $leftovers) { Write-Status $item 'WARN' }
 
     if ($DryRun) {
-        Write-Log '===== Dry run finished. Nothing was changed. ====='
+        Write-Status '===== Dry run finished. Nothing was changed. ====='
         exit 0
     }
     if ($leftovers.Count -gt 0) {
-        Write-Log "===== Not Entra joined, but $($leftovers.Count) leftover(s) need review =====" 'WARN'
+        Write-Status "===== Not Entra joined, but $($leftovers.Count) leftover(s) need review =====" 'WARN'
         exit 2
     }
-    Write-Log '===== Success: not Entra joined, no leftovers found ====='
+    Write-Status '===== Success: not Entra joined, no leftovers found ====='
     exit 0
 }
 catch {
-    Write-Log "$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" 'ERROR'
-    Write-Log '===== Failed =====' 'ERROR'
+    Write-Status "$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" 'ERROR'
+    Write-Status '===== Failed =====' 'ERROR'
     exit 1
 }
